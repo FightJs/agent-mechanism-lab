@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -29,8 +30,22 @@ jobs:
           node-version: '22'
       - run: npm test
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
+        id: upload
         with:
           path: site
-      - uses: actions/deploy-pages@v4
+      - name: Wait for the artifact to appear in the Actions API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for attempt in {1..10}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"               --jq '.artifacts[].id' | grep -Fxq "$ARTIFACT_ID"; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The Pages artifact is not visible in the Actions API."
+          exit 1
+      - uses: actions/deploy-pages@v5
         id: deployment
