@@ -45,10 +45,12 @@ function render() {
   }
   byId('feedback').textContent = feedback;
 
-  let result = '物流结果将在首次查询后显示。';
-  if (run.status === 'answered') result = `最终答复 · 您的订单${order.result}`;
-  else if (run.calls) result = `工具返回 · ${order.result}`;
-  byId('result').textContent = result;
+  byId('result').textContent = run.calls
+    ? `工具返回 · ${order.result}`
+    : '物流结果将在首次查询后显示。';
+  const answer = byId('answer');
+  answer.hidden = run.status !== 'answered';
+  answer.textContent = answer.hidden ? '' : `最终答复 · 您的订单${order.result}`;
 }
 
 function appendEvent(event) {

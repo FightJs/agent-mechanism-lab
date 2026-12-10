@@ -29,7 +29,7 @@
 
         <div class="settings">
           <label for="policy">工具策略</label>
-          <select id="policy">
+          <select id="policy" aria-describedby="policy-description">
             <option value="always">每步强制</option>
             <option value="first">仅首步强制</option>
           </select>
@@ -69,6 +69,7 @@
         <div class="report" role="status" aria-atomic="true">
           <p id="feedback"></p>
           <p id="result" class="secondary small"></p>
+          <p id="answer" class="small" hidden></p>
         </div>
         <ol id="history" class="history" aria-label="每步记录"></ol>
       </section>
