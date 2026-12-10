@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="通过预测和单步执行，观察 Agent 工具策略如何影响模型步数、工具调用次数和停止原因。">
+  <meta name="theme-color" content="#171923">
+  <title>Agent 机制实验台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="brand" href="./">Agent 机制实验台</a>
+      <a href="https://github.com/FightJs/agent-mechanism-lab">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="frame">
+    <h1>拿到工具结果后，下一步做什么？</h1>
+    <p class="intro">改变每步的工具策略，预测下一步，再运行验证。</p>
+
+    <div class="workspace">
+      <section class="controls" aria-labelledby="task-title">
+        <h2 id="task-title">查一笔订单的物流</h2>
+        <p class="task">“我的订单 <b id="order"></b> 什么时候到？”</p>
+        <p class="secondary small">合成订单 · 固定工具结果</p>
+
+        <div class="settings">
+          <label for="policy">工具策略</label>
+          <select id="policy">
+            <option value="always">每步强制</option>
+            <option value="first">仅首步强制</option>
+          </select>
+          <p class="secondary small" id="policy-description"></p>
+
+          <label for="limit">模型步数上限</label>
+          <select id="limit">
+            <option>1</option><option>2</option><option>3</option>
+            <option selected>4</option><option>5</option><option>6</option>
+            <option>7</option><option>8</option>
+          </select>
+        </div>
+
+        <fieldset id="forecast">
+          <legend>预测下一步（可选）</legend>
+          <div class="predictions">
+            <label><input type="radio" name="prediction" value="tool"> 查询物流</label>
+            <label><input type="radio" name="prediction" value="answer"> 输出答复</label>
+          </div>
+        </fieldset>
+        <div class="buttons">
+          <button type="button" id="advance">执行第 1 步</button>
+          <button type="button" id="reset">重置</button>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="trace-title">
+        <div class="trace-head">
+          <h2 id="trace-title">执行轨迹</h2>
+          <span id="status" class="status"></span>
+        </div>
+        <dl class="metrics">
+          <div><dt>模型步数</dt><dd id="steps">0</dd></div>
+          <div><dt>工具调用</dt><dd id="calls">0</dd></div>
+          <div><dt>剩余步数</dt><dd id="remaining">4</dd></div>
+        </dl>
+        <div class="report" role="status" aria-atomic="true">
+          <p id="feedback"></p>
+          <p id="result" class="secondary small"></p>
+        </div>
+        <ol id="history" class="history" aria-label="每步记录"></ol>
+      </section>
+    </div>
+
+    <details>
+      <summary>实验规则与计数</summary>
+      <p>每次推进消耗一个模拟模型步。查询还会增加一次工具调用，输出答复只消耗模型步。若最后一步完成答复，实验按完成结束。</p>
+      <p>「仅首步强制」从第二步起允许直接使用已知结果。本页的模拟决策在这个分支会选择回答。真实模型在允许回答时仍可能选择调用工具。</p>
+    </details>
+    <noscript>请启用 JavaScript 运行单步实验。</noscript>
+  </main>
+  <footer class="frame footer">
+    <span>浏览器本地模拟</span>
+    <a href="https://github.com/FightJs/agent-mechanism-lab#readme">使用说明 ↗</a>
+  </footer>
+</body>
+</html>
